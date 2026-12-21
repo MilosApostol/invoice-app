@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fakture</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="app">
+
+  <!-- ── Sidebar ──────────────────────────────────────────────── -->
+  <aside id="sidebar">
+    <div class="sidebar-logo">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="8" fill="#7c5cfc"/><path d="M7 8h14M7 13h10M7 18h8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>Fakture</span>
+    </div>
+    <nav>
+      <a class="nav-item active" data-view="home">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+        Početna
+      </a>
+      <a class="nav-item" data-view="list">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+        Fakture
+      </a>
+      <a class="nav-item" data-view="settings">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Podešavanja
+      </a>
+    </nav>
+  </aside>
+
+  <!-- ── Main ─────────────────────────────────────────────────── -->
+  <div id="main-wrapper">
+  <div class="window-drag-bar"></div>
+  <main id="main">
+
+    <!-- ===== HOME VIEW ========================================= -->
+    <div id="view-home" class="view active">
+      <div class="view-header">
+        <h1>Početna</h1>
+        <div style="display:flex;gap:10px">
+          <button id="btn-home-new" class="btn-primary">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Nova Faktura
+          </button>
+        </div>
+      </div>
+
+      <!-- Limits -->
+      <div class="home-card">
+        <p class="home-card-title">Trenutni limiti</p>
+        <div class="limits-grid" id="limits-grid"></div>
+      </div>
+
+      <!-- Chart + Recent Clients -->
+      <div class="home-bottom-grid">
+        <div class="home-card flex1">
+          <p class="home-card-title">Detaljniji prikaz prihoda</p>
+          <p class="chart-subtitle" id="chart-subtitle"></p>
+          <canvas id="revenue-chart" height="220"></canvas>
+        </div>
+        <div class="home-card" style="width:300px;flex-shrink:0">
+          <p class="home-card-title" style="margin-bottom:14px">Nedavni klijenti</p>
+          <div id="recent-clients"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== LIST VIEW ========================================= -->
+    <div id="view-list" class="view">
+      <div class="view-header">
+        <div>
+          <p class="breadcrumb">Fakturisanje / Fakture</p>
+          <h1>Fakture</h1>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;position:relative">
+          <button id="btn-limit-popup" class="btn-secondary">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+            Tvoj limit
+          </button>
+          <div id="limit-popup" class="limit-popup hidden"></div>
+          <button id="btn-new" class="btn-primary">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Nova Faktura
+          </button>
+        </div>
+      </div>
+
+      <!-- Full list mode -->
+      <div id="mode-full">
+        <div class="filters-bar">
+          <div class="search-wrap">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="search" type="text" placeholder="Pretraga" />
+          </div>
+          <div class="filter-group">
+            <div class="filter-select-wrap"><label>Status</label>
+              <select id="f-status"><option value="">Sve</option><option value="draft">Nacrt</option><option value="issued">Izdata</option><option value="paid">Naplaćeno</option></select>
+            </div>
+            <div class="filter-select-wrap"><label>Valuta</label>
+              <select id="f-currency"><option value="">Sve</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="RSD">RSD</option></select>
+            </div>
+            <div class="filter-select-wrap"><label>Godina</label>
+              <select id="f-year"></select>
+            </div>
+          </div>
+        </div>
+        <div class="table-card">
+          <table id="invoice-table">
+            <thead>
+              <tr>
+                <th style="width:36px"><input type="checkbox" id="check-all" /></th>
+                <th class="sortable" data-col="name">Ime <span class="sort-icon">⇅</span></th>
+                <th class="sortable" data-col="prefix">Prefiks <span class="sort-icon">⇅</span></th>
+                <th class="sortable" data-col="number">Broj fakture <span class="sort-icon">⇅</span></th>
+                <th class="sortable" data-col="date">Datum <span class="sort-icon">⇅</span></th>
+                <th class="sortable" data-col="amount">Iznos <span class="sort-icon">⇅</span></th>
+                <th>Status</th>
+                <th style="width:40px"></th>
+              </tr>
+            </thead>
+            <tbody id="invoice-tbody"></tbody>
+          </table>
+          <div class="table-footer"><span id="table-count"></span></div>
+        </div>
+      </div>
+
+      <!-- Split preview mode -->
+      <div id="mode-split" class="hidden">
+        <div class="split-layout">
+          <!-- Left: compact list -->
+          <div class="split-left">
+            <button id="btn-close-preview" class="split-back-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15,18 9,12 15,6"/></svg>
+            </button>
+            <div id="split-invoice-list" class="split-invoice-list"></div>
+          </div>
+          <!-- Right: invoice preview -->
+          <div class="split-right">
+            <div class="preview-actions" id="preview-actions"></div>
+            <div class="preview-pane" id="invoice-preview-pane"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== FORM VIEW ========================================= -->
+    <div id="view-form" class="view">
+      <div class="view-header">
+        <div>
+          <p class="breadcrumb" id="form-breadcrumb">Fakturisanje / Nova Faktura</p>
+          <h1 id="form-title">Nova Faktura</h1>
+        </div>
+        <div class="form-header-actions">
+          <button id="btn-back" class="btn-ghost">← Nazad</button>
+          <button id="btn-export-pdf" class="btn-secondary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+            Izvezi PDF
+          </button>
+          <button id="btn-save" class="btn-primary">Sačuvaj fakturu</button>
+        </div>
+      </div>
+
+      <!-- Client selector -->
+      <div class="section-card">
+        <div class="section-row-between">
+          <h3 class="section-title">Klijenti:</h3>
+          <button id="btn-add-client" class="btn-ghost-sm">+ Dodaj klijenta</button>
+        </div>
+        <div class="client-search-wrap">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="client-search" type="search" placeholder="Pretraži po nazivu ili poreskom broju" />
+        </div>
+        <div id="client-cards" class="client-cards"></div>
+      </div>
+
+      <!-- Invoice fields -->
+      <div class="section-card">
+        <div class="invoice-meta-grid">
+          <div class="meta-left">
+            <div class="meta-header">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+              <span id="meta-invoice-label"></span>
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <label>Prefiks:</label>
+                <input id="f-prefix" type="text" placeholder="INV" maxlength="10" />
+              </div>
+              <div class="field-group">
+                <label>Broj fakture</label>
+                <div class="number-field">
+                  <input id="f-number" type="number" min="1" placeholder="1" />
+                  <span id="f-year-label" class="year-suffix">/2026</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="meta-right">
+            <div class="field-group">
+              <label>Mesto prometa:</label>
+              <input id="f-trading-place" type="text" />
+            </div>
+            <div class="date-fields">
+              <div class="field-group">
+                <label>Datum fakture:</label>
+                <input id="f-invoice-date" type="date" />
+              </div>
+              <div class="field-group">
+                <label>Datum prometa:</label>
+                <input id="f-trading-date" type="date" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="parties-grid">
+          <div class="party-col">
+            <h4 class="party-head">Od:</h4>
+            <div id="my-info-preview" class="info-preview"></div>
+          </div>
+          <div class="party-col">
+            <h4 class="party-head">Klijent</h4>
+            <div id="client-info-preview" class="info-preview muted">
+              <span>Primalac: -</span><span>Grad: -</span><span>Adresa: -</span><span>Država: -</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bank-currency-row">
+          <div class="field-group flex1">
+            <label>Račun</label>
+            <select id="f-bank">
+              <option value="">Izaberi račun</option>
+            </select>
+          </div>
+          <div class="field-group" style="width:160px">
+            <label>Valuta</label>
+            <select id="f-currency-form">
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+              <option value="GBP">GBP</option>
+              <option value="RSD">RSD</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Inline total preview -->
+        <div class="inline-total-row">
+          <span id="inline-total-label">Ukupno za uplatu (USD):</span>
+          <span id="inline-total-val" class="inline-total-amount">0,00</span>
+        </div>
+      </div>
+
+      <!-- Line items -->
+      <div class="section-card">
+        <h3 class="section-title" style="margin-bottom:14px">Stavke</h3>
+        <div class="items-table-wrap">
+          <table class="items-table">
+            <thead>
+              <tr>
+                <th>Usluga</th>
+                <th style="width:140px">Jedinica</th>
+                <th style="width:90px">Količina</th>
+                <th style="width:120px">Cena</th>
+                <th style="width:90px">Rabat %</th>
+                <th style="width:120px" class="r">Ukupno</th>
+                <th style="width:36px"></th>
+              </tr>
+            </thead>
+            <tbody id="items-tbody"></tbody>
+          </table>
+        </div>
+        <div class="items-desc-area" id="items-desc-area"></div>
+        <button id="btn-add-item" class="btn-ghost-sm mt8">+ Dodaj artikal</button>
+
+        <div class="totals-section">
+          <div class="total-row"><span>Ukupno</span><span id="total-subtotal">0,00</span></div>
+          <div class="total-row"><span>Rabat</span><span id="total-discount">0,00</span></div>
+          <div class="total-row final"><span>Ukupno za uplatu</span><span id="total-final">0,00</span></div>
+        </div>
+      </div>
+
+      <!-- Comment -->
+      <div class="section-card">
+        <h3 class="section-title" style="margin-bottom:10px">Komentar / Opis usluge</h3>
+        <textarea id="f-comment" rows="4" placeholder="Dodatni komentar..."></textarea>
+        <p class="form-legal-note">Faktura je važeća bez pečata i potpisa</p>
+      </div>
+
+      <!-- Legal flags + notes preview -->
+      <div class="section-card">
+        <h3 class="section-title" style="margin-bottom:14px">Pravni status fakture</h3>
+        <div class="legal-flags">
+          <label class="checkbox-label"><input type="checkbox" id="f-exclude-limit" /> Ova faktura ne ulazi u limit od 6 miliona</label>
+          <label class="checkbox-label"><input type="checkbox" id="f-exclude-kpo" /> Ova faktura ne ulazi u KPO knjigu</label>
+        </div>
+        <div class="legal-notes-preview">
+          <div class="legal-note-box">
+            <div class="lnb-title">Napomena o poreskom oslobođenju</div>
+            <div class="lnb-text">Poreski obveznik nije u sistemu PDV-a. PDV nije obračunat na fakturi u skladu sa članom 33. Zakona o porezu na dodatu vrednost.</div>
+          </div>
+          <div class="legal-note-box">
+            <div class="lnb-title">Paušalni porez</div>
+            <div class="lnb-text">Preduzetnik paušalac podleže godišnjem limitu od 6.000.000 RSD prema Zakonu o porezu na dohodak građana (čl. 42). Faktura je važeća bez pečata i potpisa.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status -->
+      <div class="section-card">
+        <h3 class="section-title" style="margin-bottom:10px">Status</h3>
+        <div class="status-select-row">
+          <label class="radio-label"><input type="radio" name="inv-status" value="draft" /> Nacrt</label>
+          <label class="radio-label"><input type="radio" name="inv-status" value="issued" checked /> Izdata</label>
+          <label class="radio-label"><input type="radio" name="inv-status" value="paid" /> Naplaćeno</label>
+        </div>
+      </div>
+
+      <div style="height:40px"></div>
+    </div>
+
+    <!-- ===== SETTINGS VIEW ===================================== -->
+    <div id="view-settings" class="view">
+      <div class="view-header">
+        <div><p class="breadcrumb">Podešavanja</p><h1>Podešavanja</h1></div>
+      </div>
+
+      <div class="section-card">
+        <div class="field-group">
+          <label for="language">Jezik</label>
+          <select id="language"><option value="en">English</option><option value="sr">Srpski</option></select>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h3 class="section-title mb14">Moji podaci</h3>
+        <div class="settings-grid">
+          <div class="field-group"><label>Naziv firme / preduzetnika</label><input id="s-businessName" type="text" /></div>
+          <div class="field-group"><label>Adresa</label><input id="s-address" type="text" /></div>
+          <div class="field-group"><label>Grad i poštanski broj</label><input id="s-city" type="text" /></div>
+          <div class="field-group"><label>PIB (VAT)</label><input id="s-pib" type="text" /></div>
+          <div class="field-group"><label>MB (Matični broj)</label><input id="s-mb" type="text" /></div>
+          <div class="field-group"><label>E-mail</label><input id="s-email" type="email" /></div>
+          <div class="field-group"><label>IBAN</label><input id="s-iban" type="text" /></div>
+          <div class="field-group"><label>SWIFT</label><input id="s-swift" type="text" /></div>
+          <div class="field-group" style="grid-column:1/-1"><label>Mesto prometa (default)</label><input id="s-tradingPlace" type="text" /></div>
+        </div>
+        <div class="settings-actions"><button id="btn-save-info" class="btn-primary">Sačuvaj</button></div>
+      </div>
+
+      <!-- Exchange rates -->
+      <div class="section-card">
+        <h3 class="section-title mb14">Kursna lista (za RSD obračun)</h3>
+        <div class="rates-grid">
+          <div class="field-group"><label>1 USD = RSD</label><input id="r-USD" type="number" step="0.01" /></div>
+          <div class="field-group"><label>1 EUR = RSD</label><input id="r-EUR" type="number" step="0.01" /></div>
+          <div class="field-group"><label>1 GBP = RSD</label><input id="r-GBP" type="number" step="0.01" /></div>
+        </div>
+        <div class="settings-actions"><button id="btn-save-rates" class="btn-primary">Sačuvaj kurs</button></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-row-between mb14">
+          <h3 class="section-title">Bankovni računi</h3>
+          <button id="btn-add-bank" class="btn-ghost-sm">+ Dodaj račun</button>
+        </div>
+        <div id="bank-list" class="item-list"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-row-between mb14">
+          <h3 class="section-title">Klijenti</h3>
+          <button id="btn-add-client-settings" class="btn-ghost-sm">+ Dodaj klijenta</button>
+        </div>
+        <div id="client-list" class="item-list"></div>
+      </div>
+
+      <div style="height:40px"></div>
+    </div><!-- end view-settings -->
+
+<!-- ── Slide-in Client Panel ─────────────────────────────────────────────── -->
+<div id="panel-overlay" class="panel-overlay hidden" onclick="closePanelClient()"></div>
+<div id="panel-client" class="slide-panel">
+  <div class="panel-header">
+    <h2 id="panel-client-title">Dodaj klijenta</h2>
+    <button class="panel-close-btn" onclick="closePanelClient()">✕</button>
+  </div>
+  <div class="panel-body">
+    <input id="pc-id" type="hidden" />
+    <div class="client-type-toggle">
+      <label class="type-option"><input type="radio" name="client-type" value="domestic" id="ct-domestic" /> Domaći</label>
+      <label class="type-option"><input type="radio" name="client-type" value="foreign"  id="ct-foreign"  checked /> Strani</label>
+    </div>
+    <div class="field-group"><label for="pc-name">Naziv firme</label><input id="pc-name" type="text" required/></div>
+    <div class="field-group"><label for="pc-vat">Poreski broj</label><input id="pc-vat" type="text" /></div>
+    <div class="field-group"><label for="pc-address">Adresa</label><input id="pc-address" type="text" /></div>
+    <div class="field-group"><label for="pc-city">Grad</label><input id="pc-city" type="text" /></div>
+    <div class="field-group"><label for="pc-country">Država</label><input id="pc-country" type="text" /></div>
+    <div class="field-group">
+      <label for="pc-currency">Valuta</label><select id="pc-currency">
+        <option value="USD">USD</option><option value="EUR">EUR</option>
+        <option value="GBP">GBP</option><option value="RSD">RSD</option>
+      </select>
+    </div>
+    <details id="company-extra"><summary>Dodatni podaci</summary>
+    <div class="field-group"><label for="pc-mb">Matični broj</label><input id="pc-mb" type="text" /></div>
+    <div class="field-group"><label for="pc-email">E-mail adresa</label><input id="pc-email" type="email" /></div>
+    <div class="field-group"><label for="pc-phone">Broj telefona</label><input id="pc-phone" type="text" /></div>
+    <div class="field-group"><label for="pc-trading">Mesto prometa</label><input id="pc-trading" type="text" /></div>
+    <div class="field-group"><label for="pc-id-card">Broj lične karte</label><input id="pc-id-card" type="text" /></div>
+    <div class="field-group"><label for="pc-passport">Broj pasoša</label><input id="pc-passport" type="text" /></div>
+    </details>
+  </div>
+  <div class="panel-footer">
+    <button id="btn-panel-save-client" class="btn-primary" style="width:100%">Sačuvaj</button>
+  </div>
+</div>
+
+<!-- ── Note Modal ─────────────────────────────────────────────────────────── -->
+<div id="modal-note" class="modal-overlay hidden">
+  <div class="modal modal-sm">
+    <h2>Napomena</h2>
+    <input id="mn-id" type="hidden" />
+    <div class="modal-fields">
+      <div class="field-group">
+        <label>Interno beleška / komentar:</label>
+        <textarea id="mn-note" rows="5" placeholder="Unesite napomenu..."></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal('modal-note')">Otkaži</button>
+      <button id="btn-save-note" class="btn-primary">Sačuvaj</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Bank Modal ────────────────────────────────────────────────────────── -->
+<div id="modal-bank" class="modal-overlay hidden">
+  <div class="modal">
+    <h2 id="modal-bank-title">Dodaj račun</h2>
+    <input id="mb-id" type="hidden" />
+    <div class="modal-fields">
+      <div class="field-group"><label>Naziv banke</label><input id="mb-bank" type="text" /></div>
+      <div class="field-group"><label>Valuta</label>
+        <select id="mb-currency"><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="RSD">RSD</option></select>
+      </div>
+      <div class="field-group"><label>IBAN</label><input id="mb-iban" type="text" /></div>
+      <div class="field-group"><label>SWIFT</label><input id="mb-swift" type="text" /></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal('modal-bank')">Otkaži</button>
+      <button id="btn-save-bank" class="btn-primary">Sačuvaj</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Confirm Modal ─────────────────────────────────────────────────────── -->
+<div id="modal-confirm" class="modal-overlay hidden">
+  <div class="modal modal-sm">
+    <h2 id="confirm-title">Potvrdi brisanje</h2>
+    <p id="confirm-message" class="confirm-text"></p>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal('modal-confirm')">Otkaži</button>
+      <button id="btn-confirm-ok" class="btn-danger">Obriši</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast ─────────────────────────────────────────────────────────────── -->
+<div id="toast" class="toast hidden"></div>
+
+<!-- ── Context Menu ──────────────────────────────────────────────────────── -->
+<div id="ctx-menu" class="ctx-menu hidden">
+  <div id="ctx-note"   class="ctx-item">📝 Napomena</div>
+  <div id="ctx-edit"   class="ctx-item">✏️ Izmeni</div>
+  <div id="ctx-print"  class="ctx-item">🖨 Štampaj</div>
+  <div id="ctx-pdf"    class="ctx-item">⬇️ Preuzmi</div>
+  <div id="ctx-copy"   class="ctx-item">📋 Kopiraj</div>
+  <div id="ctx-send"   class="ctx-item">✉️ Pošalji</div>
+  <div class="ctx-sep"></div>
+  <div id="ctx-paid"   class="ctx-item">💰 Unesi uplatu</div>
+  <div id="ctx-remind" class="ctx-item">🔔 Pošalji podsetnik</div>
+  <div id="ctx-storno" class="ctx-item">↩️ Storniraj</div>
+  <div class="ctx-sep"></div>
+  <div id="ctx-delete" class="ctx-item danger">🗑 Obriši</div>
+</div>
+
+  </main><!-- /#main -->
+  </div><!-- /#main-wrapper -->
+</div><!-- /#app -->
+
+<script src="i18n.js"></script>
+<script src="invoice.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
