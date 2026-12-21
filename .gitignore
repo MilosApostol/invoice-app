@@ -1,0 +1,14 @@
+node_modules/
+dist/
+out/
+release/
+*.app/
+*.zip
+*.dmg
+*.pdf
+fakture-data.json*
+.env
+.env.*
+*.log
+.DS_Store
+.claude/
